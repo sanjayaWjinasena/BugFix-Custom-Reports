@@ -2,7 +2,7 @@
     # upgrade-testing branch: data files below are commented out - this branch installs
     # functions only, no data is seeded.
     "name": "Jinasena : SubModule : Reporting : Custom Reports",
-    "version": "17.0.0.0.22",
+    "version": "17.0.0.0.24",
     "summary": "Studio custom-reports config models (custom_reports, tags, stages, "
     "configuration)",
     "author": "Jinasena Agricultural Machinery (Pvt) Ltd.",

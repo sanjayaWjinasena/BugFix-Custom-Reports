@@ -10,8 +10,8 @@ class XCustomReports(models.Model):
     active = fields.Boolean()
     color = fields.Integer()
     name = fields.Char(string="Description")
-    accounting_company_id = fields.Many2one("res.company", string="Company")
-    accounting_currency_id = fields.Many2one("res.currency", string="Currency")
+    accounting_company_id = fields.Many2one("res.company", string="Company", default=lambda self: self.env.company)
+    accounting_currency_id = fields.Many2one("res.currency", string="Currency", default=lambda self: self.env.company.currency_id)
     date = fields.Date()
     date_start = fields.Datetime(string="Start Date")
     date_stop = fields.Datetime(string="End Date")
@@ -24,7 +24,7 @@ class XCustomReports(models.Model):
     partner_phone = fields.Char(string="Phone")
     custom_reports_priority = fields.Boolean(string="High Priority")
     sequence = fields.Integer()
-    stage_id = fields.Many2one("custom_reports_stage", ondelete="restrict")
+    stage_id = fields.Many2one("custom_reports_stage", ondelete="restrict", default=lambda self: self.env["custom_reports_stage"].search([], order="sequence, id", limit=1))
     user_id = fields.Many2one("res.users", string="Responsible")
     value = fields.Float()  # was Monetary (no currency_field)
 
@@ -44,8 +44,8 @@ class XCustomReportsGap(models.Model):
     notes = fields.Html()
     tag_ids = fields.Many2many(
         comodel_name="custom_reports_tag",
-        relation="x_custom_reports_x_custom_reports_tag_rel",
-        column1="x_custom_reports_id",
-        column2="x_custom_reports_tag_id",
+        relation="custom_reports_tag_ids_rel",
+        column1="custom_reports_id",
+        column2="custom_reports_tag_id",
         string="Tags",
     )
