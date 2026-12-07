@@ -1,4 +1,3 @@
-# -*- coding: utf-8 -*-
 """BugFix-Custom-Reports: post-install hooks.
 
 Seeds ir.model.fields.selection rows Studio populated in CDB but Odoo 17
@@ -7,6 +6,7 @@ API (documented internal method used by ir.model.fields._compute_selection
 in core) rather than cr.execute or ORM.create() (which is blocked on
 state='base' fields).
 """
+
 import logging
 
 _logger = logging.getLogger(__name__)
@@ -21,9 +21,9 @@ _logger = logging.getLogger(__name__)
 # framework query_insert / query_update — no cr.execute in our code.
 # (model, field, value, label, sequence)
 _FIELD_SELECTIONS = [
-    ('x_custom_reports', 'x_studio_kanban_state', 'normal', 'In Progress', 10),
-    ('x_custom_reports', 'x_studio_kanban_state', 'done', 'Ready', 1),
-    ('x_custom_reports', 'x_studio_kanban_state', 'blocked', 'Blocked', 2),
+    ("custom_reports", "kanban_state", "normal", "In Progress", 10),
+    ("custom_reports", "kanban_state", "done", "Ready", 1),
+    ("custom_reports", "kanban_state", "blocked", "Blocked", 2),
 ]
 
 
@@ -32,30 +32,34 @@ def _seed_field_selections(env, entries):
     _update_selection helper. Groups by (model, field), reads current
     selection, appends missing CDB values, calls _update_selection with
     the merged list — Odoo inserts only the new rows and keeps existing."""
-    Sel = env['ir.model.fields.selection'].sudo()
-    Fld = env['ir.model.fields'].sudo()
+    Sel = env["ir.model.fields.selection"].sudo()
+    Fld = env["ir.model.fields"].sudo()
     grouped = {}
     for model, fname, value, label, seq in entries:
         grouped.setdefault((model, fname), []).append((value, label, seq))
     for (model, fname), values in grouped.items():
         fld = Fld.search(
-            [('model', '=', model), ('name', '=', fname)], limit=1,
+            [("model", "=", model), ("name", "=", fname)],
+            limit=1,
         )
         if not fld:
             _logger.info(
-                "BugFix-Custom-Reports: skip %s.%s (field absent).", model, fname,
+                "BugFix-Custom-Reports: skip %s.%s (field absent).",
+                model,
+                fname,
             )
             continue
         existing_recs = Sel.search(
-            [('field_id', '=', fld.id)], order='sequence',
+            [("field_id", "=", fld.id)],
+            order="sequence",
         )
         existing_pairs = [(r.value, r.name) for r in existing_recs]
         existing_values = {v for v, _ in existing_pairs}
         added = []
-        for v, l, _seq in sorted(values, key=lambda t: t[2]):
+        for v, line, _seq in sorted(values, key=lambda t: t[2]):
             if v in existing_values:
                 continue
-            existing_pairs.append((v, l))
+            existing_pairs.append((v, line))
             existing_values.add(v)
             added.append(v)
         if not added:
@@ -64,11 +68,18 @@ def _seed_field_selections(env, entries):
             with env.cr.savepoint():
                 Sel._update_selection(model, fname, existing_pairs)
                 _logger.info(
-                    "BugFix-Custom-Reports: seeded %s.%s += %s.", model, fname, added,
+                    "BugFix-Custom-Reports: seeded %s.%s += %s.",
+                    model,
+                    fname,
+                    added,
                 )
         except Exception as e:
             _logger.warning(
-                "BugFix-Custom-Reports: seed failed %s.%s (%s).", model, fname, e,
+                "BugFix-Custom-Reports: seed failed %s.%s (%s).",
+                model,
+                fname,
+                e,
+                exc_info=True,
             )
 
 
